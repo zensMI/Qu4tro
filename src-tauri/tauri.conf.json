@@ -31,7 +31,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "externalBin": ["binaries/ffmpeg", "binaries/ffprobe"],
+    "externalBin": [
+      "binaries/ffmpeg",
+      "binaries/ffprobe"
+    ],
     "createUpdaterArtifacts": true
   },
   "plugins": {
@@ -39,7 +42,7 @@
       "endpoints": [
         "https://github.com/zensMI/Qu4tro/releases/latest/download/latest.json"
       ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc0MzY4RUJEOEM2OTQ2NUMKUldSY1JtbU12WTQyZEJkb2NsNUY1a0JsaE9Fb3VtazYydWtVdTVEZFEwTkl6dXplSzBqS3R6NlUK"
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDExRTUwNTZBQjE0RTY4Q0MKUldUTWFFNnhhZ1hsRWZPQk9xR01sRnRFTjduSzRXT2tlNkJ1T2Q5aFFCUDZmZnk0YkJmOVRSSTQ="
     }
   }
 }
