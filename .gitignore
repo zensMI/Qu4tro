@@ -14,6 +14,18 @@ dist-ssr
 src-tauri/target
 src-tauri/gen
 
+# Private/sensitive
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+tauri_key*
+PLANO_150_FEATURES.md
+*.secret
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
