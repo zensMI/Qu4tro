@@ -9,6 +9,8 @@ mod perf;
 mod telegram;
 mod types;
 
+// Nome técnico do binário: vakum
+
 use engine::executor::JobManager;
 use telegram::TelegramState;
 use tauri::menu::{Menu, MenuItem};
@@ -34,8 +36,8 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show, &quit])?;
 
-    let mut builder = TrayIconBuilder::with_id("fit4gb-tray")
-        .tooltip("Qu4tro")
+    let mut builder = TrayIconBuilder::with_id("vakum-tray")
+        .tooltip("Vakum")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {

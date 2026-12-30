@@ -39,8 +39,8 @@ import {
   type BackendJobResult,
 } from '../lib/tauri';
 
-const HISTORY_STORAGE_KEY = 'fit4gb_sqlite_history_v1';
-const SETTINGS_STORAGE_KEY = 'fit4gb_settings_v1';
+const HISTORY_STORAGE_KEY = 'vakum_sqlite_history_v1';
+const SETTINGS_STORAGE_KEY = 'vakum_settings_v1';
 
 interface StoredSettings {
   defaultOutputDir: string;
@@ -49,7 +49,7 @@ interface StoredSettings {
 
 function loadSettings(): StoredSettings {
   const fallback: StoredSettings = {
-    defaultOutputDir: '~/Downloads/Qu4tro',
+    defaultOutputDir: '~/Downloads/Vakum',
     defaultPreset: 'balanced',
   };
   try {
@@ -73,7 +73,7 @@ function loadSettings(): StoredSettings {
 }
 
 const initialSettings: StoredSettings =
-  typeof window !== 'undefined' ? loadSettings() : { defaultOutputDir: '~/Downloads/Qu4tro', defaultPreset: 'balanced' };
+  typeof window !== 'undefined' ? loadSettings() : { defaultOutputDir: '~/Downloads/Vakum', defaultPreset: 'balanced' };
 
 const SPLIT_PHASES = [
   'Indexando arquivos',
@@ -194,7 +194,7 @@ export interface QueuedJob {
   outputDir: string;
 }
 
-interface Fit4GBState {
+interface VakumState {
   lifecycle: JobLifecycle;
   selectedItems: InputItem[];
   verdict: AnalysisVerdict | null;
@@ -273,7 +273,7 @@ interface Fit4GBState {
   reuseHistorySettings: (entry: HistoryEntry) => void;
 }
 
-export const useFitStore = create<Fit4GBState>((set, get) => ({
+export const useFitStore = create<VakumState>((set, get) => ({
   lifecycle: 'idle',
   selectedItems: [],
   verdict: null,
@@ -980,7 +980,7 @@ export const useFitStore = create<Fit4GBState>((set, get) => ({
   },
 
   setSettings: (defaultOutputDir, defaultPreset) => {
-    const dir = defaultOutputDir.trim() || '~/Downloads/Qu4tro';
+    const dir = defaultOutputDir.trim() || '~/Downloads/Vakum';
     try {
       window.localStorage.setItem(
         SETTINGS_STORAGE_KEY,

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Qu4tro",
+  "productName": "Vakum",
   "version": "0.1.1",
-  "identifier": "com.zens.fit4gb",
+  "identifier": "com.zens.vakum",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Qu4tro",
+        "title": "Vakum",
         "width": 800,
         "height": 600
       }
@@ -40,7 +40,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/zensMI/Qu4tro/releases/latest/download/latest.json"
+        "https://github.com/zensMI/Vakum/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXkgM0U5ODk2QzYyNEM2QjUzRQpSV1ErdGNZa3hwYVlQdjNKKzJjUGErSkZlUDNsUjYxMVZHQUhlUi96Q1Q1MVQ1TkhjaFhuWVFmago="
     }

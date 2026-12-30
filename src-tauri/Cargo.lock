@@ -1501,41 +1501,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
-name = "fit4gb"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "grammers-client",
- "grammers-session",
- "ignore",
- "image",
- "rayon",
- "reqwest 0.12.28",
- "rusqlite",
- "serde",
- "serde_json",
- "sevenz-rust2",
- "sha2 0.10.9",
- "tar",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-notification",
- "tauri-plugin-process",
- "tauri-plugin-shell",
- "tauri-plugin-updater",
- "thiserror 2.0.24",
- "tokio",
- "tokio-util",
- "uuid",
- "walkdir",
- "xz2",
- "zip 2.6.1",
- "zstd",
-]
-
-[[package]]
 name = "flate2"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6057,6 +6022,41 @@ dependencies = [
  "aligned-vec",
  "num-traits",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "vakum"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "grammers-client",
+ "grammers-session",
+ "ignore",
+ "image",
+ "rayon",
+ "reqwest 0.12.28",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sevenz-rust2",
+ "sha2 0.10.9",
+ "tar",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-notification",
+ "tauri-plugin-process",
+ "tauri-plugin-shell",
+ "tauri-plugin-updater",
+ "thiserror 2.0.24",
+ "tokio",
+ "tokio-util",
+ "uuid",
+ "walkdir",
+ "xz2",
+ "zip 2.6.1",
+ "zstd",
 ]
 
 [[package]]

@@ -877,7 +877,7 @@ export function VerdictScreen() {
               type="text"
               value={outputDir}
               onChange={(e) => setOutputDir(e.target.value)}
-              placeholder="~/Downloads/Qu4tro"
+              placeholder="~/Downloads/Vakum"
               aria-invalid={Boolean(outputDirError)}
               aria-describedby={outputDirError ? 'output-dir-error' : undefined}
               className={`w-full rounded-lg border px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${

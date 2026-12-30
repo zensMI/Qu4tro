@@ -304,16 +304,16 @@ fn build_manifest(files: &[PathBuf], job_id: &str, output_name: &str) -> Result<
         .parent()
         .ok_or("Não foi possível ler a pasta dos arquivos.")?;
     let name = if output_name.trim().is_empty() {
-        "fit4gb"
+        "vakum"
     } else {
         output_name.trim()
     };
     let path = dir.join(format!("{name}-manifesto.txt"));
     let mut text = String::new();
-    text.push_str("Fit4GB - manifesto de envio\n");
+    text.push_str("Vakum - manifesto de envio\n");
     text.push_str(&format!("Job: {job_id}\n"));
     text.push_str(&format!("Gerado: {} s (epoch)\n", now_secs()));
-    text.push_str(&format!("Arquivos: {}\n\n", files.len()));
+    text.push_str(&format!("Arquivos: {}\n\n", files.len())); // Vakum manifest
     let mut total = 0u64;
     for (i, file) in files.iter().enumerate() {
         let size = std::fs::metadata(file).map(|m| m.len()).unwrap_or(0);
@@ -414,7 +414,7 @@ async fn mt_client(state: &TelegramState, cfg: &TelegramConfig) -> Result<Client
         return Err("Informe o API hash da conta.".to_string());
     }
     let session = Arc::new(
-        SqliteSession::open("fit4gb.session")
+        SqliteSession::open("vakum.session")
             .await
             .map_err(|e| format!("Não foi possível abrir a sessão do Telegram: {e}"))?,
     );

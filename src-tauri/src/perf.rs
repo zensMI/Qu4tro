@@ -32,7 +32,7 @@ const DEFAULT_SETTINGS: PerfSettings = PerfSettings {
 static SETTINGS: RwLock<PerfSettings> = RwLock::new(DEFAULT_SETTINGS);
 
 pub fn settings_path() -> PathBuf {
-    PathBuf::from("fit4gb.perf.json")
+    PathBuf::from("vakum.perf.json")
 }
 
 pub fn settings() -> PerfSettings {
@@ -53,7 +53,7 @@ pub fn save_settings(value: PerfSettings) -> Result<PerfSettings, String> {
     let clean = sanitize(value);
     let text = serde_json::to_string_pretty(&clean).map_err(|e| e.to_string())?;
     std::fs::write(settings_path(), text)
-        .map_err(|e| format!("Não foi possível gravar fit4gb.perf.json: {e}"))?;
+        .map_err(|e| format!("Não foi possível gravar vakum.perf.json: {e}"))?;
     *SETTINGS.write().unwrap() = clean;
     Ok(clean)
 }
@@ -290,7 +290,7 @@ pub fn benchmark(dir: &Path) -> Result<BenchmarkResult, String> {
         return Err(format!("Pasta não encontrada: {}", dir.display()));
     }
     let size = 256usize * 1024 * 1024;
-    let tmp = dir.join(format!(".fit4gb-bench-{}.tmp", uuid::Uuid::new_v4()));
+    let tmp = dir.join(format!(".vakum-bench-{}.tmp", uuid::Uuid::new_v4()));
     let block = vec![0xA5u8; 1024 * 1024];
 
     let mut file = std::fs::File::create(&tmp)

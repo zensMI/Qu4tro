@@ -298,7 +298,7 @@ export function analyzeSelection(items: InputItem[]): AnalysisVerdict {
 }
 
 export function getBaseStem(items: InputItem[]): string {
-  if (items.length === 0) return 'fit4gb_output';
+  if (items.length === 0) return 'vakum_output';
   const raw = items[0].name.replace(/\.[^.]+$/, '');
   const sanitized = raw
     .normalize('NFD')
@@ -306,7 +306,7 @@ export function getBaseStem(items: InputItem[]): string {
     .replace(/[^a-zA-Z0-9_-]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .toLowerCase();
-  return sanitized || 'fit4gb_output';
+  return sanitized || 'vakum_output';
 }
 
 export function estimateOutput(
@@ -342,7 +342,7 @@ export function estimateOutput(
       parts: [
         {
           index: 1,
-          filename: `${stem}_fit4gb${ext}`,
+          filename: `${stem}_vakum${ext}`,
           estimatedMb: estimatedOutputMb,
         },
       ],
@@ -387,7 +387,7 @@ export function estimateOutput(
         filename: `${stem}${ext}${suffix}`,
         estimatedMb: partSize,
       });
-    }
+    } // Vakum plan
 
     const estimatedSpeedMbPerSec = speedMap[safeFormat as SplitFormat][preset];
     const estimatedDurationSec = Math.max(3, Math.round(verdict.totalSizeMb / estimatedSpeedMbPerSec));
@@ -478,7 +478,7 @@ export function estimateOutput(
     parts: [
       {
         index: 1,
-        filename: `${stem}_fit4gb${ext}`,
+        filename: `${stem}_vakum${ext}`,
         estimatedMb: estimatedOutputMb,
       },
     ],

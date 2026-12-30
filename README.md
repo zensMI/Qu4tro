@@ -1,11 +1,11 @@
-# Qu4tro
+# Vakum
 
-App de mesa (Tauri 2 + React + Rust) que deixa arquivos e mídia abaixo de 3,98 GB
-para envio no Telegram.
+App de mesa (Tauri 2 + React + Rust) para arquivos e mídia:
+dividir, compactar, recomprimir e converter antes de compartilhar, enviar ou guardar.
 
 ## O que faz
 
-- Divide pastas e arquivos em partes de até 3,98 GB: ZIP64, 7z, tar.zst.
+- Divide pastas e arquivos em partes pequenas: ZIP64, 7z, tar.zst.
 - Ajusta vídeo (H.264, H.265, AV1) e áudio (Opus, M4A) com um tamanho alvo.
 - Converte imagens para WebP, AVIF ou JPEG.
 - Divide vídeo sem recodificar, por keyframes ou por duração.
@@ -49,7 +49,7 @@ npm run tauri build -- --bundles appimage,rpm
 ## Instalar o .deb
 
 ```bash
-sudo dpkg -i fit4gb_0.1.0_amd64.deb
+sudo dpkg -i vakum_0.1.0_amd64.deb
 ```
 
 ## Primeira execução
@@ -69,4 +69,4 @@ partes já prontas; arquivamento recomeça do zero.
 
 ## Logs
 
-O log de execução fica em `fit4gb.log`, na pasta onde o app roda.
+O log de execução fica em `vakum.log`, na pasta onde o app roda.

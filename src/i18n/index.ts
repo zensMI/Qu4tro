@@ -19,7 +19,7 @@ const LOCALES: Record<Language, string> = {
   es: 'es-ES',
 };
 
-const STORAGE_KEY = 'fit4gb_language_v1';
+const STORAGE_KEY = 'vakum_language_v1';
 
 export const LANGUAGE_OPTIONS: { id: Language; label: string }[] = [
   { id: 'pt-BR', label: 'Português (BR)' },
@@ -217,7 +217,7 @@ const BACKEND_PATTERNS: [RegExp, TranslationKey, (match: RegExpMatchArray) => Tr
   [/^A parte (.+) não confere na releitura\. O arquivo pode estar corrompido\.$/, 'b.partMismatch', (m) => ({ name: m[1] })],
   [/^Manifesto não encontrado em (.+)\. Gere os checksums ao concluir um job\.$/, 'b.manifestMissing', (m) => ({ path: m[1] })],
   [/^Manifesto inválido: (.+)$/, 'b.manifestInvalid', (m) => ({ detail: m[1] })],
-  [/^Não foi possível gravar fit4gb\.perf\.json: (.+)$/, 'b.perfWrite', (m) => ({ detail: m[1] })],
+  [/^Não foi possível gravar vakum\.perf\.json: (.+)$/, 'b.perfWrite', (m) => ({ detail: m[1] })],
   [/^Não foi possível criar o arquivo de teste: (.+)$/, 'b.perfTestCreate', (m) => ({ detail: m[1] })],
   [/^Falha ao escrever o arquivo de teste: (.+)$/, 'b.perfTestWrite', (m) => ({ detail: m[1] })],
   [/^Falha ao ler o arquivo de teste: (.+)$/, 'b.perfTestRead', (m) => ({ detail: m[1] })],

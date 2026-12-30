@@ -94,7 +94,7 @@ pub fn write_manifest(
         .map(|d| d.as_secs())
         .unwrap_or(0);
     let manifest = Manifest {
-        app: "fit4gb".to_string(),
+        app: "vakum".to_string(),
         version: env!("CARGO_PKG_VERSION").to_string(),
         job_id: job_id.to_string(),
         output_name: output_name.to_string(),

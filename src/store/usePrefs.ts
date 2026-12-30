@@ -25,7 +25,7 @@ export interface Prefs {
   onboarded: boolean;
 }
 
-const STORAGE_KEY = 'fit4gb_prefs_v1';
+const STORAGE_KEY = 'vakum_prefs_v1';
 
 export const DEFAULT_PREFS: Prefs = {
   theme: 'system',

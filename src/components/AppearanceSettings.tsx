@@ -61,7 +61,7 @@ export function AppearanceSettings() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'fit4gb-config.json';
+    link.download = 'vakum-config.json';
     link.click();
     URL.revokeObjectURL(url);
     setStatus(t('appearance.exported'));

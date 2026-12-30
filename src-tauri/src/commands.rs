@@ -78,7 +78,7 @@ pub fn import_history(app: AppHandle, entries: Vec<Value>) -> Result<usize, Stri
 /// Structured log lines, newest last. Invalid lines come back as `text`.
 #[tauri::command]
 pub fn read_logs(limit: usize) -> Result<Vec<Value>, String> {
-    let text = match std::fs::read_to_string("fit4gb.log") {
+    let text = match std::fs::read_to_string("vakum.log") {
         Ok(text) => text,
         Err(_) => return Ok(Vec::new()),
     };
@@ -96,7 +96,7 @@ pub fn read_logs(limit: usize) -> Result<Vec<Value>, String> {
 
 #[tauri::command]
 pub fn clear_logs() -> Result<(), String> {
-    std::fs::write("fit4gb.log", "").map_err(|e| format!("Não foi possível limpar o log: {e}"))
+    std::fs::write("vakum.log", "").map_err(|e| format!("Não foi possível limpar o log: {e}"))
 }
 
 #[derive(Serialize)]

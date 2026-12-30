@@ -64,7 +64,7 @@ export function MainDropScreen() {
   }, [analyzePaths]);
 
   return (
-    <section aria-labelledby="fit4gb-main-title" className="space-y-5">
+    <section aria-labelledby="vakum-main-title" className="space-y-5">
       {/* Primary Dropzone Surface */}
       <div
         className={`rounded-xl border bg-white p-6 sm:p-7 transition-colors duration-150 ${
@@ -73,11 +73,11 @@ export function MainDropScreen() {
       >
         <div className="max-w-xl">
           <h1
-            id="fit4gb-main-title"
+            id="vakum-main-title"
             className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900"
             style={{ textWrap: 'balance' }}
           >
-            Qu4tro
+            Vakum
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             {t('main.intro', { size: `${formatDecimal(SAFE_CEILING_GB, 2)} GB` })}

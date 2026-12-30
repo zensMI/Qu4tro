@@ -3,7 +3,7 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 
 pub fn default_path() -> PathBuf {
-    PathBuf::from("fit4gb.db")
+    PathBuf::from("vakum.db")
 }
 
 pub fn init_db(db_path: &Path) -> Result<Connection> {

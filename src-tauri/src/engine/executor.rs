@@ -178,8 +178,8 @@ fn preflight(req: &JobRequest) -> Result<(), String> {
         return Err(format!("O caminho de saída não é uma pasta: {}", dir.display()));
     }
 
-    let probe = dir.join(format!(".fit4gb-write-{}.tmp", Uuid::new_v4()));
-    if let Err(e) = std::fs::write(&probe, b"ok") {
+    let probe = dir.join(format!(".vakum-write-{}.tmp", Uuid::new_v4()));
+    if let Err(e) = std::fs::write(&probe, b"ok") { // Vakum write probe
         return Err(format!(
             "Sem permissão de escrita em {}: {}",
             dir.display(),
@@ -1500,7 +1500,7 @@ fn job_log(job_id: &str, message: &str) {
     if let Ok(mut file) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open("fit4gb.log")
+        .open("vakum.log")
     {
         let _ = file.write_all(line.as_bytes());
     }

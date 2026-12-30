@@ -83,7 +83,7 @@ export function SettingsDialog() {
                 type="text"
                 value={dir}
                 onChange={(event) => setDir(event.target.value)}
-                placeholder="~/Downloads/Qu4tro"
+                placeholder="~/Downloads/Vakum"
                 className="mt-2 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20"
               />
               <p className="mt-1 text-xs text-slate-500">

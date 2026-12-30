@@ -87,9 +87,9 @@ export function getSampleScenarios(): SampleScenario[] {
 }
 
 export const OUTPUT_FOLDER_PRESETS: string[] = [
-  '~/Downloads/Qu4tro',
+  '~/Downloads/Vakum',
   '~/Desktop/Telegram-Ready',
-  '~/Videos/Qu4tro-Export',
+  '~/Videos/Vakum-Export',
 ];
 
 export const INITIAL_HISTORY_SEED: HistoryEntry[] = [
@@ -102,12 +102,12 @@ export const INITIAL_HISTORY_SEED: HistoryEntry[] = [
     mode: 'fit',
     format: 'mp4',
     preset: 'balanced',
-    outputDir: '~/Downloads/Qu4tro',
+    outputDir: '~/Downloads/Vakum',
     inputMb: 7850,
     outputMb: 3820,
     partsCount: 1,
     finalPhase: 'Concluído',
-    artifacts: [{ index: 1, filename: 'showreel_agencia_prores_fit4gb.mp4', estimatedMb: 3820 }],
+    artifacts: [{ index: 1, filename: 'showreel_agencia_prores_vakum.mp4', estimatedMb: 3820 }],
   },
   {
     id: 'job_20261225_3e19',
