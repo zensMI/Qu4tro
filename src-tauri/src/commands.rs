@@ -290,3 +290,28 @@ pub fn generate_delivery_zip(paths: Vec<String>, dest: String) -> Result<String,
     Ok(format!("Zip de entrega criado: {}", dest_path.display()))
 }
 
+/// Clear temporary files created by the app.
+#[tauri::command]
+pub fn clear_temp_files(dir: String) -> Result<usize, String> {
+    let path = expand_home(&dir);
+    let mut removed = 0usize;
+    if !path.is_dir() {
+        return Ok(0);
+    }
+    for entry in std::fs::read_dir(&path).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name();
+        let name_str = name.to_string_lossy();
+        if name_str.starts_with(".vakum-") || name_str.starts_with(".fit4gb-") {
+            let p = entry.path();
+            if p.is_dir() {
+                let _ = std::fs::remove_dir_all(&p);
+            } else {
+                let _ = std::fs::remove_file(&p);
+            }
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+

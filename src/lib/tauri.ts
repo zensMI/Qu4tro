@@ -292,6 +292,7 @@ export const clearLogs = () => invoke<void>('clear_logs');
 export const pruneHistory = (days: number) => invoke<number>('prune_history', { days });
 export const prepareDeliveryFolder = (paths: string[], dest: string) => invoke<string>('prepare_delivery_folder', { paths, dest });
 export const generateDeliveryZip = (paths: string[], dest: string) => invoke<string>('generate_delivery_zip', { paths, dest });
+export const clearTempFiles = (dir: string) => invoke<number>('clear_temp_files', { dir });
 
 export const onHistoryChanged = (cb: () => void): Promise<UnlistenFn> =>
   listen('history-changed', () => cb());
