@@ -128,6 +128,7 @@ pub fn run() {
             commands::prepare_delivery_folder,
             commands::generate_delivery_zip,
             commands::clear_temp_files,
+            commands::generate_thumbnail,
             telegram::telegram_config,
             telegram::telegram_save_config,
             telegram::telegram_check,

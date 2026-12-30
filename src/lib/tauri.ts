@@ -293,6 +293,7 @@ export const pruneHistory = (days: number) => invoke<number>('prune_history', { 
 export const prepareDeliveryFolder = (paths: string[], dest: string) => invoke<string>('prepare_delivery_folder', { paths, dest });
 export const generateDeliveryZip = (paths: string[], dest: string) => invoke<string>('generate_delivery_zip', { paths, dest });
 export const clearTempFiles = (dir: string) => invoke<number>('clear_temp_files', { dir });
+export const generateThumbnail = (path: string, maxSize: number) => invoke<string>('generate_thumbnail', { path, maxSize });
 
 export const onHistoryChanged = (cb: () => void): Promise<UnlistenFn> =>
   listen('history-changed', () => cb());

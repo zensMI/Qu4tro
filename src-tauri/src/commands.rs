@@ -67,6 +67,20 @@ pub fn prune_history(app: AppHandle, days: u32) -> Result<usize, String> {
     Ok(removed)
 }
 
+/// Generate a thumbnail for an image file, returning the path to the thumbnail.
+#[tauri::command]
+pub fn generate_thumbnail(path: String, max_size: u32) -> Result<String, String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Err(format!("Arquivo não encontrado: {}", src.display()));
+    }
+    let img = image::open(&src).map_err(|e| format!("Não foi possível ler a imagem: {e}"))?;
+    let thumb = img.thumbnail(max_size, max_size);
+    let thumb_path = src.with_extension("thumb.jpg");
+    thumb.save(&thumb_path).map_err(|e| format!("Não foi possível salvar o thumbnail: {e}"))?;
+    Ok(thumb_path.to_string_lossy().to_string())
+}
+
 #[tauri::command]
 pub fn import_history(app: AppHandle, entries: Vec<Value>) -> Result<usize, String> {
     let n = crate::db::import_history(&crate::db::default_path(), &entries)
@@ -314,4 +328,5 @@ pub fn clear_temp_files(dir: String) -> Result<usize, String> {
     }
     Ok(removed)
 }
+
 
