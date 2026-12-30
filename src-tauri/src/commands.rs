@@ -111,6 +111,24 @@ pub fn list_output_files(dir: String) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+/// Get basic file info: size, modified time, exists.
+#[tauri::command]
+pub fn file_info(path: String) -> Result<serde_json::Value, String> {
+    let p = expand_home(&path);
+    if !p.exists() {
+        return Ok(serde_json::json!({ "exists": false }));
+    }
+    let meta = std::fs::metadata(&p).map_err(|e| e.to_string())?;
+    let modified = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+    Ok(serde_json::json!({
+        "exists": true,
+        "size": meta.len(),
+        "is_file": meta.is_file(),
+        "is_dir": meta.is_dir(),
+        "modified": modified,
+    }))
+}
+
 #[tauri::command]
 pub fn import_history(app: AppHandle, entries: Vec<Value>) -> Result<usize, String> {
     let n = crate::db::import_history(&crate::db::default_path(), &entries)
