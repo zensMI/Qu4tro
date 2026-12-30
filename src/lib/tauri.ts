@@ -295,6 +295,7 @@ export const generateDeliveryZip = (paths: string[], dest: string) => invoke<str
 export const clearTempFiles = (dir: string) => invoke<number>('clear_temp_files', { dir });
 export const generateThumbnail = (path: string, maxSize: number) => invoke<string>('generate_thumbnail', { path, maxSize });
 export const checkExistingOutput = (path: string, expectedBytes: number) => invoke<boolean>('check_existing_output', { path, expectedBytes });
+export const listOutputFiles = (dir: string) => invoke<string[]>('list_output_files', { dir });
 
 export const onHistoryChanged = (cb: () => void): Promise<UnlistenFn> =>
   listen('history-changed', () => cb());

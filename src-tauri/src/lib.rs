@@ -130,6 +130,7 @@ pub fn run() {
             commands::clear_temp_files,
             commands::generate_thumbnail,
             commands::check_existing_output,
+            commands::list_output_files,
             telegram::telegram_config,
             telegram::telegram_save_config,
             telegram::telegram_check,

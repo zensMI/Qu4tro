@@ -92,6 +92,25 @@ pub fn check_existing_output(path: String, expected_bytes: u64) -> Result<bool, 
     Ok(meta.len() == expected_bytes)
 }
 
+/// List output files in a directory (history of outputs by folder).
+#[tauri::command]
+pub fn list_output_files(dir: String) -> Result<Vec<String>, String> {
+    let path = expand_home(&dir);
+    if !path.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(&path).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let p = entry.path();
+        if p.is_file() {
+            out.push(p.to_string_lossy().to_string());
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
 #[tauri::command]
 pub fn import_history(app: AppHandle, entries: Vec<Value>) -> Result<usize, String> {
     let n = crate::db::import_history(&crate::db::default_path(), &entries)
