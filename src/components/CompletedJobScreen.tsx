@@ -16,6 +16,7 @@ import {
   type TranslationKey,
 } from '../i18n';
 import { useFitStore } from '../store/useFitStore';
+import { openPath } from '../lib/tauri';
 import { TelegramPanel } from './TelegramPanel';
 import { ChecksumPanel } from './ChecksumPanel';
 import { DeliveryPanel } from './DeliveryPanel';
@@ -147,6 +148,13 @@ export function CompletedJobScreen() {
                   {activeJob.outputDir}
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={() => void openPath(activeJob.outputDir)}
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Abrir pasta
+              </button>
               <button
                 type="button"
                 onClick={handleCopyPath}
