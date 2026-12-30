@@ -305,6 +305,12 @@ export const isFileProcessed = (path: string) => invoke<boolean>('is_file_proces
 export const markFileProcessed = (path: string) => invoke<void>('mark_file_processed', { path });
 export const transferWithVerify = (src: string, dst: string) => invoke<string>('transfer_with_verify', { src, dst });
 export const clearProcessedCache = () => invoke<number>('clear_processed_cache');
+export const extractFrame = (path: string, timestamp: number, outputPath?: string) => invoke<string>('extract_frame', { path, timestamp, outputPath });
+export const mediaPreview = (path: string) => invoke<{ path: string; size_bytes: number; duration_secs: number | null; width: number | null; height: number | null; codec: string | null }>('media_preview', { path });
+export const savingsReport = (inputBytes: number, outputBytes: number) => invoke<{ input_bytes: number; output_bytes: number; saved_bytes: number; savings_percent: number }>('savings_report', { inputBytes, outputBytes });
+export const recommendedProfile = () => invoke<{ preset: string; threads: number; buffer_mb: number; cpu_model: string; logical_cores: number; ram_mb: number; gpus: string[]; hw_encoders: string[] }>('recommended_profile');
+export const listPlugins = (dir: string) => invoke<string[]>('list_plugins', { dir });
+export const runPlugin = (script: string, input: string, output: string) => invoke<string>('run_plugin', { script, input, output });
 
 export const onHistoryChanged = (cb: () => void): Promise<UnlistenFn> =>
   listen('history-changed', () => cb());

@@ -260,6 +260,176 @@ pub fn transfer_with_verify(src: String, dst: String) -> Result<String, String> 
     Ok(format!("Transferido e verificado: {}", d.display()))
 }
 
+/// Extract a single frame from a video at a given timestamp (seconds).
+#[tauri::command]
+pub fn extract_frame(path: String, timestamp: f64, output_path: Option<String>) -> Result<String, String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Err(format!("Arquivo não encontrado: {}", src.display()));
+    }
+    let out = if let Some(op) = output_path {
+        expand_home(&op)
+    } else {
+        let stem = src.file_stem().unwrap_or_default().to_string_lossy();
+        src.with_file_name(format!("{}_frame.jpg", stem))
+    };
+    let status = std::process::Command::new("ffmpeg")
+        .args([
+            "-y", "-v", "error",
+            "-ss", &format!("{:.3}", timestamp),
+            "-i", &src.to_string_lossy(),
+            "-frames:v", "1",
+            "-q:v", "2",
+        ])
+        .arg(&out)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map_err(|e| format!("ffmpeg não encontrado: {e}"))?;
+    if !status.success() {
+        return Err(format!("Não foi possível extrair frame em {:.1}s.", timestamp));
+    }
+    Ok(out.to_string_lossy().to_string())
+}
+
+/// Get media preview metadata (duration, dimensions, codec, size).
+#[tauri::command]
+pub fn media_preview(path: String) -> Result<serde_json::Value, String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Err(format!("Arquivo não encontrado: {}", src.display()));
+    }
+    let meta = std::fs::metadata(&src).map_err(|e| e.to_string())?;
+    let out = std::process::Command::new("ffprobe")
+        .args([
+            "-v", "error",
+            "-show_entries", "format=duration,size:stream=codec_name,width,height",
+            "-of", "json",
+        ])
+        .arg(&src)
+        .output()
+        .map_err(|e| format!("ffprobe não encontrado: {e}"))?;
+    if !out.status.success() {
+        return Ok(serde_json::json!({
+            "path": src.to_string_lossy(),
+            "size_bytes": meta.len(),
+            "duration_secs": null,
+            "width": null,
+            "height": null,
+            "codec": null,
+        }));
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    let parsed: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+    let duration = parsed["format"]["duration"].as_str().and_then(|s| s.parse::<f64>().ok());
+    let stream = parsed["streams"].as_array().and_then(|a| a.first());
+    let width = stream.and_then(|s| s["width"].as_u64()).map(|v| v as u32);
+    let height = stream.and_then(|s| s["height"].as_u64()).map(|v| v as u32);
+    let codec = stream.and_then(|s| s["codec_name"].as_str()).map(|s| s.to_string());
+    Ok(serde_json::json!({
+        "path": src.to_string_lossy(),
+        "size_bytes": meta.len(),
+        "duration_secs": duration,
+        "width": width,
+        "height": height,
+        "codec": codec,
+    }))
+}
+
+/// Compute economy report: input vs output sizes and savings.
+#[tauri::command]
+pub fn savings_report(input_bytes: u64, output_bytes: u64) -> Result<serde_json::Value, String> {
+    if input_bytes == 0 {
+        return Err("Tamanho de entrada inválido.".to_string());
+    }
+    let saved = input_bytes.saturating_sub(output_bytes);
+    let pct = (saved as f64 / input_bytes as f64) * 100.0;
+    Ok(serde_json::json!({
+        "input_bytes": input_bytes,
+        "output_bytes": output_bytes,
+        "saved_bytes": saved,
+        "savings_percent": (pct * 10.0).round() / 10.0,
+    }))
+}
+
+/// Recommended hardware profile based on CPU/RAM/GPU detection.
+#[tauri::command]
+pub fn recommended_profile() -> Result<serde_json::Value, String> {
+    let hw = perf::detect();
+    let preset = if hw.logical_cores >= 8 && hw.ram_mb >= 16384 {
+        "max"
+    } else if hw.logical_cores >= 4 && hw.ram_mb >= 8192 {
+        "balanced"
+    } else {
+        "fast"
+    };
+    let threads = (hw.logical_cores / 2).max(1);
+    let buffer_mb = if hw.ram_mb >= 16384 { 256 } else if hw.ram_mb >= 8192 { 128 } else { 64 };
+    Ok(serde_json::json!({
+        "preset": preset,
+        "threads": threads,
+        "buffer_mb": buffer_mb,
+        "cpu_model": hw.cpu_model,
+        "logical_cores": hw.logical_cores,
+        "ram_mb": hw.ram_mb,
+        "gpus": hw.gpus,
+        "hw_encoders": hw.hw_encoders,
+    }))
+}
+
+/// List plugin scripts in a directory (basic plugin discovery).
+#[tauri::command]
+pub fn list_plugins(dir: String) -> Result<Vec<String>, String> {
+    let path = expand_home(&dir);
+    if !path.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(&path).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let p = entry.path();
+        if p.is_file() {
+            let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
+            if name.ends_with(".sh") || name.ends_with(".py") || name.ends_with(".js") {
+                out.push(p.to_string_lossy().to_string());
+            }
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+/// Run a plugin script with input/output args.
+#[tauri::command]
+pub fn run_plugin(script: String, input: String, output: String) -> Result<String, String> {
+    let s = expand_home(&script);
+    if !s.exists() {
+        return Err(format!("Plugin não encontrado: {}", s.display()));
+    }
+    let inp = expand_home(&input);
+    let out = expand_home(&output);
+    let ext = s.extension().unwrap_or_default().to_string_lossy();
+    let program = match ext.as_ref() {
+        "py" => "python3",
+        "js" => "node",
+        _ => "bash",
+    };
+    let status = std::process::Command::new(program)
+        .arg(&s)
+        .arg(&inp)
+        .arg(&out)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map_err(|e| format!("Não foi possível executar o plugin: {e}"))?;
+    if !status.success() {
+        return Err(format!("Plugin falhou: {}", s.display()));
+    }
+    Ok(format!("Plugin executado: {}", out.display()))
+}
+
 /// Clear the processed-file cache.
 #[tauri::command]
 pub fn clear_processed_cache() -> Result<usize, String> {
