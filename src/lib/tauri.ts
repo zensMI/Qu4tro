@@ -300,6 +300,11 @@ export const fileInfo = (path: string) => invoke<{ exists: boolean; size?: numbe
 export const resizeImage = (path: string, width?: number, height?: number, longestSide?: number, outputPath?: string) => invoke<string>('resize_image', { path, width, height, longestSide, outputPath });
 export const readImageMetadata = (path: string) => invoke<{ width: number; height: number; format: string; size_bytes: number; has_alpha: boolean }>('read_image_metadata', { path });
 export const stripImageMetadata = (path: string, outputPath?: string) => invoke<string>('strip_image_metadata', { path, outputPath });
+export const cachePreview = (path: string, maxSize: number) => invoke<string>('cache_preview', { path, maxSize });
+export const isFileProcessed = (path: string) => invoke<boolean>('is_file_processed', { path });
+export const markFileProcessed = (path: string) => invoke<void>('mark_file_processed', { path });
+export const transferWithVerify = (src: string, dst: string) => invoke<string>('transfer_with_verify', { src, dst });
+export const clearProcessedCache = () => invoke<number>('clear_processed_cache');
 
 export const onHistoryChanged = (cb: () => void): Promise<UnlistenFn> =>
   listen('history-changed', () => cb());

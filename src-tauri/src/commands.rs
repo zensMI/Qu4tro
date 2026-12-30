@@ -165,6 +165,113 @@ pub fn strip_image_metadata(path: String, output_path: Option<String>) -> Result
     Ok(out.to_string_lossy().to_string())
 }
 
+/// Cache directory for previews and processed-file tracking.
+fn cache_dir() -> PathBuf {
+    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+    home.join(".cache").join("vakum")
+}
+
+/// Generate a cached preview thumbnail for a file. Returns the cached path.
+#[tauri::command]
+pub fn cache_preview(path: String, max_size: u32) -> Result<String, String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Err(format!("Arquivo não encontrado: {}", src.display()));
+    }
+    let meta = std::fs::metadata(&src).map_err(|e| e.to_string())?;
+    let mtime = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+    let key = format!("{}-{}-{}", src.to_string_lossy(), meta.len(), mtime);
+    let mut hash: u64 = 5381;
+    for b in key.bytes() {
+        hash = hash.wrapping_mul(33).wrapping_add(b as u64);
+    }
+    let cache = cache_dir().join("previews");
+    std::fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+    let cached = cache.join(format!("{:x}.jpg", hash));
+    if cached.exists() {
+        return Ok(cached.to_string_lossy().to_string());
+    }
+    let img = image::open(&src).map_err(|e| format!("Não foi possível ler a imagem: {e}"))?;
+    let thumb = img.thumbnail(max_size, max_size);
+    thumb.save(&cached).map_err(|e| format!("Não foi possível salvar cache: {e}"))?;
+    Ok(cached.to_string_lossy().to_string())
+}
+
+/// Check if a file was already processed (by path + size + mtime).
+#[tauri::command]
+pub fn is_file_processed(path: String) -> Result<bool, String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Ok(false);
+    }
+    let meta = std::fs::metadata(&src).map_err(|e| e.to_string())?;
+    let mtime = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+    let key = format!("{}|{}|{}", src.to_string_lossy(), meta.len(), mtime);
+    let cache = cache_dir();
+    std::fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+    let db = cache.join("processed.json");
+    if !db.exists() {
+        return Ok(false);
+    }
+    let content = std::fs::read_to_string(&db).unwrap_or_default();
+    Ok(content.contains(&key))
+}
+
+/// Mark a file as processed (append to processed cache).
+#[tauri::command]
+pub fn mark_file_processed(path: String) -> Result<(), String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Err("Arquivo não encontrado.".to_string());
+    }
+    let meta = std::fs::metadata(&src).map_err(|e| e.to_string())?;
+    let mtime = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+    let key = format!("{}|{}|{}", src.to_string_lossy(), meta.len(), mtime);
+    let cache = cache_dir();
+    std::fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+    let db = cache.join("processed.json");
+    let mut content = std::fs::read_to_string(&db).unwrap_or_default();
+    if !content.contains(&key) {
+        content.push_str(&key);
+        content.push('\n');
+        std::fs::write(&db, content).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Transfer a file from src to dst and verify by size.
+#[tauri::command]
+pub fn transfer_with_verify(src: String, dst: String) -> Result<String, String> {
+    let s = expand_home(&src);
+    let d = expand_home(&dst);
+    if !s.exists() {
+        return Err(format!("Origem não encontrada: {}", s.display()));
+    }
+    if let Some(parent) = d.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    std::fs::copy(&s, &d).map_err(|e| format!("Falha ao copiar: {e}"))?;
+    let src_meta = std::fs::metadata(&s).map_err(|e| e.to_string())?;
+    let dst_meta = std::fs::metadata(&d).map_err(|e| e.to_string())?;
+    if src_meta.len() != dst_meta.len() {
+        let _ = std::fs::remove_file(&d);
+        return Err("Verificação falhou: tamanhos diferem.".to_string());
+    }
+    Ok(format!("Transferido e verificado: {}", d.display()))
+}
+
+/// Clear the processed-file cache.
+#[tauri::command]
+pub fn clear_processed_cache() -> Result<usize, String> {
+    let db = cache_dir().join("processed.json");
+    if !db.exists() {
+        return Ok(0);
+    }
+    let count = std::fs::read_to_string(&db).unwrap_or_default().lines().count();
+    let _ = std::fs::remove_file(&db);
+    Ok(count)
+}
+
 /// Check if an output file already exists and matches the expected size.
 #[tauri::command]
 pub fn check_existing_output(path: String, expected_bytes: u64) -> Result<bool, String> {
