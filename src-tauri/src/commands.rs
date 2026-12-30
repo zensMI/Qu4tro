@@ -81,6 +81,17 @@ pub fn generate_thumbnail(path: String, max_size: u32) -> Result<String, String>
     Ok(thumb_path.to_string_lossy().to_string())
 }
 
+/// Check if an output file already exists and matches the expected size.
+#[tauri::command]
+pub fn check_existing_output(path: String, expected_bytes: u64) -> Result<bool, String> {
+    let p = expand_home(&path);
+    if !p.exists() {
+        return Ok(false);
+    }
+    let meta = std::fs::metadata(&p).map_err(|e| e.to_string())?;
+    Ok(meta.len() == expected_bytes)
+}
+
 #[tauri::command]
 pub fn import_history(app: AppHandle, entries: Vec<Value>) -> Result<usize, String> {
     let n = crate::db::import_history(&crate::db::default_path(), &entries)
