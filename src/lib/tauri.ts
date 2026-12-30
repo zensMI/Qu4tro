@@ -297,6 +297,9 @@ export const generateThumbnail = (path: string, maxSize: number) => invoke<strin
 export const checkExistingOutput = (path: string, expectedBytes: number) => invoke<boolean>('check_existing_output', { path, expectedBytes });
 export const listOutputFiles = (dir: string) => invoke<string[]>('list_output_files', { dir });
 export const fileInfo = (path: string) => invoke<{ exists: boolean; size?: number; is_file?: boolean; is_dir?: boolean; modified?: number }>('file_info', { path });
+export const resizeImage = (path: string, width?: number, height?: number, longestSide?: number, outputPath?: string) => invoke<string>('resize_image', { path, width, height, longestSide, outputPath });
+export const readImageMetadata = (path: string) => invoke<{ width: number; height: number; format: string; size_bytes: number; has_alpha: boolean }>('read_image_metadata', { path });
+export const stripImageMetadata = (path: string, outputPath?: string) => invoke<string>('strip_image_metadata', { path, outputPath });
 
 export const onHistoryChanged = (cb: () => void): Promise<UnlistenFn> =>
   listen('history-changed', () => cb());

@@ -81,6 +81,90 @@ pub fn generate_thumbnail(path: String, max_size: u32) -> Result<String, String>
     Ok(thumb_path.to_string_lossy().to_string())
 }
 
+/// Resize an image by width, height, or longest side, maintaining aspect ratio.
+/// Output path defaults to <stem>_resized.<ext>.
+#[tauri::command]
+pub fn resize_image(
+    path: String,
+    width: Option<u32>,
+    height: Option<u32>,
+    longest_side: Option<u32>,
+    output_path: Option<String>,
+) -> Result<String, String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Err(format!("Arquivo não encontrado: {}", src.display()));
+    }
+    let img = image::open(&src).map_err(|e| format!("Não foi possível ler a imagem: {e}"))?;
+    let (orig_w, orig_h) = (img.width(), img.height());
+    let (new_w, new_h) = if let Some(ls) = longest_side {
+        if orig_w >= orig_h {
+            let scale = ls as f64 / orig_w as f64;
+            ((orig_w as f64 * scale) as u32, (orig_h as f64 * scale) as u32)
+        } else {
+            let scale = ls as f64 / orig_h as f64;
+            ((orig_w as f64 * scale) as u32, (orig_h as f64 * scale) as u32)
+        }
+    } else if let (Some(w), Some(h)) = (width, height) {
+        (w.max(1), h.max(1))
+    } else if let Some(w) = width {
+        let scale = w as f64 / orig_w as f64;
+        (w, (orig_h as f64 * scale) as u32)
+    } else if let Some(h) = height {
+        let scale = h as f64 / orig_h as f64;
+        ((orig_w as f64 * scale) as u32, h)
+    } else {
+        return Err("Informe width, height ou longest_side.".to_string());
+    };
+    let resized = img.resize_exact(new_w.max(1), new_h.max(1), image::imageops::FilterType::Lanczos3);
+    let out = if let Some(op) = output_path {
+        expand_home(&op)
+    } else {
+        let stem = src.file_stem().unwrap_or_default().to_string_lossy();
+        let ext = src.extension().unwrap_or_default().to_string_lossy();
+        src.with_file_name(format!("{}_resized.{}", stem, ext))
+    };
+    resized.save(&out).map_err(|e| format!("Não foi possível salvar: {e}"))?;
+    Ok(out.to_string_lossy().to_string())
+}
+
+/// Read basic image metadata (dimensions, format, file size).
+#[tauri::command]
+pub fn read_image_metadata(path: String) -> Result<serde_json::Value, String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Err(format!("Arquivo não encontrado: {}", src.display()));
+    }
+    let img = image::open(&src).map_err(|e| format!("Não foi possível ler a imagem: {e}"))?;
+    let meta = std::fs::metadata(&src).map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
+        "width": img.width(),
+        "height": img.height(),
+        "format": src.extension().unwrap_or_default().to_string_lossy(),
+        "size_bytes": meta.len(),
+        "has_alpha": img.color().has_alpha(),
+    }))
+}
+
+/// Strip metadata from an image by re-saving it (removes EXIF).
+#[tauri::command]
+pub fn strip_image_metadata(path: String, output_path: Option<String>) -> Result<String, String> {
+    let src = expand_home(&path);
+    if !src.exists() {
+        return Err(format!("Arquivo não encontrado: {}", src.display()));
+    }
+    let img = image::open(&src).map_err(|e| format!("Não foi possível ler a imagem: {e}"))?;
+    let out = if let Some(op) = output_path {
+        expand_home(&op)
+    } else {
+        let stem = src.file_stem().unwrap_or_default().to_string_lossy();
+        let ext = src.extension().unwrap_or_default().to_string_lossy();
+        src.with_file_name(format!("{}_clean.{}", stem, ext))
+    };
+    img.save(&out).map_err(|e| format!("Não foi possível salvar: {e}"))?;
+    Ok(out.to_string_lossy().to_string())
+}
+
 /// Check if an output file already exists and matches the expected size.
 #[tauri::command]
 pub fn check_existing_output(path: String, expected_bytes: u64) -> Result<bool, String> {
