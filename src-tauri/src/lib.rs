@@ -125,6 +125,8 @@ pub fn run() {
             commands::journal_discard,
             commands::journal_clear,
             commands::resume_job,
+            commands::prepare_delivery_folder,
+            commands::generate_delivery_zip,
             telegram::telegram_config,
             telegram::telegram_save_config,
             telegram::telegram_check,

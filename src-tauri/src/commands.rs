@@ -238,3 +238,55 @@ pub fn open_path(path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Prepare a delivery folder: copy output files into a structured folder.
+#[tauri::command]
+pub fn prepare_delivery_folder(paths: Vec<String>, dest: String) -> Result<String, String> {
+    let dest_path = expand_home(&dest);
+    std::fs::create_dir_all(&dest_path)
+        .map_err(|e| format!("Não foi possível criar a pasta de entrega: {e}"))?;
+    let mut copied = 0usize;
+    for p in &paths {
+        let src = PathBuf::from(p);
+        if !src.exists() {
+            continue;
+        }
+        let name = src.file_name().unwrap_or_default();
+        let target = dest_path.join(name);
+        std::fs::copy(&src, &target)
+            .map_err(|e| format!("Não foi possível copiar {}: {e}", src.display()))?;
+        copied += 1;
+    }
+    Ok(format!("{} arquivo(s) copiado(s) para {}", copied, dest_path.display()))
+}
+
+/// Generate a delivery zip: zip all output files into a single archive.
+#[tauri::command]
+pub fn generate_delivery_zip(paths: Vec<String>, dest: String) -> Result<String, String> {
+    use std::io::Write;
+    let dest_path = expand_home(&dest);
+    if let Some(parent) = dest_path.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("Não foi possível criar a pasta: {e}"))?;
+    }
+    let file = std::fs::File::create(&dest_path)
+        .map_err(|e| format!("Não foi possível criar o arquivo: {e}"))?;
+    let mut zip = zip::ZipWriter::new(file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    for p in &paths {
+        let src = PathBuf::from(p);
+        if !src.exists() || !src.is_file() {
+            continue;
+        }
+        let name = src.file_name().unwrap_or_default().to_string_lossy().to_string();
+        zip.start_file(&name, options)
+            .map_err(|e| format!("Erro ao iniciar arquivo no zip: {e}"))?;
+        let data = std::fs::read(&src)
+            .map_err(|e| format!("Erro ao ler {}: {e}", src.display()))?;
+        zip.write_all(&data)
+            .map_err(|e| format!("Erro ao escrever {}: {e}", src.display()))?;
+    }
+    zip.finish().map_err(|e| format!("Erro ao finalizar zip: {e}"))?;
+    Ok(format!("Zip de entrega criado: {}", dest_path.display()))
+}
+

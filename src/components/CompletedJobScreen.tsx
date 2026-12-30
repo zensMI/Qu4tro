@@ -18,6 +18,7 @@ import {
 import { useFitStore } from '../store/useFitStore';
 import { TelegramPanel } from './TelegramPanel';
 import { ChecksumPanel } from './ChecksumPanel';
+import { DeliveryPanel } from './DeliveryPanel';
 
 export function CompletedJobScreen() {
   const activeJob = useFitStore((s) => s.activeJob);
@@ -198,6 +199,12 @@ export function CompletedJobScreen() {
             <TelegramPanel
               jobId={activeJob.id}
               label={artifacts[0]?.filename?.replace(/\.[^.]+$/, '') || activeJob.id}
+              files={artifacts
+                .map((part) => part.path)
+                .filter((path): path is string => Boolean(path))}
+            />
+
+            <DeliveryPanel
               files={artifacts
                 .map((part) => part.path)
                 .filter((path): path is string => Boolean(path))}
