@@ -137,7 +137,7 @@ export default function App() {
               <Layers className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="font-display text-base font-bold tracking-tight text-slate-900">
-              Fit4GB
+              Qu4tro
             </span>
           </button>
 

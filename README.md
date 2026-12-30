@@ -1,4 +1,4 @@
-# Fit4GB
+# Qu4tro
 
 App de mesa (Tauri 2 + React + Rust) que deixa arquivos e mídia abaixo de 3,98 GB
 para envio no Telegram.

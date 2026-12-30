@@ -87,9 +87,9 @@ export function getSampleScenarios(): SampleScenario[] {
 }
 
 export const OUTPUT_FOLDER_PRESETS: string[] = [
-  '~/Downloads/Fit4GB',
+  '~/Downloads/Qu4tro',
   '~/Desktop/Telegram-Ready',
-  '~/Videos/Fit4GB-Export',
+  '~/Videos/Qu4tro-Export',
 ];
 
 export const INITIAL_HISTORY_SEED: HistoryEntry[] = [
@@ -102,7 +102,7 @@ export const INITIAL_HISTORY_SEED: HistoryEntry[] = [
     mode: 'fit',
     format: 'mp4',
     preset: 'balanced',
-    outputDir: '~/Downloads/Fit4GB',
+    outputDir: '~/Downloads/Qu4tro',
     inputMb: 7850,
     outputMb: 3820,
     partsCount: 1,

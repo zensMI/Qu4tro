@@ -77,7 +77,7 @@ export function MainDropScreen() {
             className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900"
             style={{ textWrap: 'balance' }}
           >
-            Fit4GB
+            Qu4tro
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             {t('main.intro', { size: `${formatDecimal(SAFE_CEILING_GB, 2)} GB` })}

@@ -49,7 +49,7 @@ interface StoredSettings {
 
 function loadSettings(): StoredSettings {
   const fallback: StoredSettings = {
-    defaultOutputDir: '~/Downloads/Fit4GB',
+    defaultOutputDir: '~/Downloads/Qu4tro',
     defaultPreset: 'balanced',
   };
   try {
@@ -73,7 +73,7 @@ function loadSettings(): StoredSettings {
 }
 
 const initialSettings: StoredSettings =
-  typeof window !== 'undefined' ? loadSettings() : { defaultOutputDir: '~/Downloads/Fit4GB', defaultPreset: 'balanced' };
+  typeof window !== 'undefined' ? loadSettings() : { defaultOutputDir: '~/Downloads/Qu4tro', defaultPreset: 'balanced' };
 
 const SPLIT_PHASES = [
   'Indexando arquivos',
@@ -980,7 +980,7 @@ export const useFitStore = create<Fit4GBState>((set, get) => ({
   },
 
   setSettings: (defaultOutputDir, defaultPreset) => {
-    const dir = defaultOutputDir.trim() || '~/Downloads/Fit4GB';
+    const dir = defaultOutputDir.trim() || '~/Downloads/Qu4tro';
     try {
       window.localStorage.setItem(
         SETTINGS_STORAGE_KEY,
