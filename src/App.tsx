@@ -38,6 +38,7 @@ export default function App() {
   const loadHistory = useFitStore((s) => s.loadHistory);
   const openSettings = useFitStore((s) => s.openSettings);
   const theme = usePrefs((s) => s.theme);
+  const textSize = usePrefs((s) => s.textSize);
   const debug = usePrefs((s) => s.debug);
   const t = useT();
   const language = useI18n((s) => s.language);
@@ -78,6 +79,13 @@ export default function App() {
     root.style.colorScheme = dark ? 'dark' : 'light';
   }, [theme]);
 
+  // Grupo 13: text size adjustment.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('text-size-small', 'text-size-normal', 'text-size-large');
+    root.classList.add(`text-size-${textSize}`);
+  }, [textSize]);
+
   // Item 59: keyboard shortcuts.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -110,6 +118,17 @@ export default function App() {
     }, 200);
     return () => window.clearInterval(intervalId);
   }, [lifecycle, tickJob]);
+
+  // Grupo 13: avoid silent loss of work — warn before closing while running.
+  useEffect(() => {
+    if (lifecycle !== 'running') return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [lifecycle]);
 
   return (
     <div

@@ -26,6 +26,12 @@ const THEMES: { id: ThemeMode; labelKey: TranslationKey }[] = [
   { id: 'system', labelKey: 'appearance.system' },
 ];
 
+const TEXT_SIZES: { id: 'small' | 'normal' | 'large'; label: string }[] = [
+  { id: 'small', label: 'Pequeno' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'large', label: 'Grande' },
+];
+
 export function AppearanceSettings() {
   const prefs = usePrefs();
   const verdict = useFitStore((s) => s.verdict);
@@ -117,6 +123,30 @@ export function AppearanceSettings() {
                 }`}
               >
                 {t(item.labelKey)}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset className="mt-3">
+        <legend className="text-[11px] font-medium text-slate-700">Tamanho do texto</legend>
+        <div className="mt-1 grid grid-cols-3 gap-2">
+          {TEXT_SIZES.map((item) => {
+            const active = prefs.textSize === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => prefs.setTextSize(item.id)}
+                className={`rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                  active
+                    ? 'border-[#0284C7] bg-[#F0F9FF]/70 text-slate-900'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                }`}
+              >
+                {item.label}
               </button>
             );
           })}
@@ -255,7 +285,9 @@ export function AppearanceSettings() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => prefs.deleteProfile(profile.id)}
+                    onClick={() => {
+                      if (window.confirm('Remover este perfil?')) prefs.deleteProfile(profile.id);
+                    }}
                     className="text-slate-500 hover:text-red-600 cursor-pointer"
                   >
                     {t('common.remove')}

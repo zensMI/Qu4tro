@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import type { FileKind, JobPreset } from '../core/engine';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type TextSize = 'small' | 'normal' | 'large';
 
 export interface Profile {
   id: string;
@@ -16,6 +17,7 @@ export type PresetByKind = Record<'video' | 'audio' | 'image' | 'mixed', JobPres
 
 export interface Prefs {
   theme: ThemeMode;
+  textSize: TextSize;
   presetByKind: PresetByKind;
   pattern: string;
   retentionDays: number;
@@ -29,6 +31,7 @@ const STORAGE_KEY = 'vakum_prefs_v1';
 
 export const DEFAULT_PREFS: Prefs = {
   theme: 'system',
+  textSize: 'normal',
   presetByKind: { video: null, audio: null, image: null, mixed: null },
   pattern: '{nome}',
   retentionDays: 0,
@@ -48,6 +51,10 @@ function readPrefs(): Prefs {
         parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system'
           ? parsed.theme
           : DEFAULT_PREFS.theme,
+      textSize:
+        parsed.textSize === 'small' || parsed.textSize === 'normal' || parsed.textSize === 'large'
+          ? parsed.textSize
+          : DEFAULT_PREFS.textSize,
       presetByKind: { ...DEFAULT_PREFS.presetByKind, ...(parsed.presetByKind ?? {}) },
       pattern:
         typeof parsed.pattern === 'string' && parsed.pattern.trim().length > 0
@@ -77,6 +84,7 @@ function writePrefs(prefs: Prefs) {
 
 interface PrefsState extends Prefs {
   setTheme: (theme: ThemeMode) => void;
+  setTextSize: (size: TextSize) => void;
   setPresetForKind: (kind: keyof PresetByKind, preset: JobPreset | null) => void;
   setPattern: (pattern: string) => void;
   setRetentionDays: (days: number) => void;
@@ -97,6 +105,7 @@ export const usePrefs = create<PrefsState>((set, get) => {
     const state = { ...get(), ...patch } as Prefs;
     writePrefs({
       theme: state.theme,
+      textSize: state.textSize,
       presetByKind: state.presetByKind,
       pattern: state.pattern,
       retentionDays: state.retentionDays,
@@ -110,6 +119,7 @@ export const usePrefs = create<PrefsState>((set, get) => {
   return {
     ...initial,
     setTheme: (theme) => persist({ theme }),
+    setTextSize: (textSize) => persist({ textSize }),
     setPresetForKind: (kind, preset) =>
       persist({ presetByKind: { ...get().presetByKind, [kind]: preset } }),
     setPattern: (pattern) => persist({ pattern: pattern.trim() || DEFAULT_PREFS.pattern }),
@@ -129,7 +139,7 @@ export const usePrefs = create<PrefsState>((set, get) => {
     },
     deleteProfile: (id) => persist({ profiles: get().profiles.filter((p) => p.id !== id) }),
     setOnboarded: (done) => persist({ onboarded: done }),
-    resetDefaults: () => persist({ ...DEFAULT_PREFS, onboarded: get().onboarded }),
+    resetDefaults: () => persist({ ...DEFAULT_PREFS, onboarded: get().onboarded, textSize: get().textSize }),
     importPrefs: (raw) => {
       try {
         const parsed = JSON.parse(raw) as Partial<Prefs>;
